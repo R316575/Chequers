@@ -4,6 +4,7 @@ import threading
 import time
 from flask import Flask, render_template, request, jsonify
 from flask_socketio import SocketIO, emit, join_room
+import json
 
 app = Flask(__name__, static_folder='static', template_folder='static')
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'chequers-secret-key-12345')
@@ -11,6 +12,26 @@ socketio = SocketIO(app, cors_allowed_origins="*")
 
 # --- MEMORY DATABASE FOR ACTIVE GAMES ---
 ACTIVE_GAMES = {} 
+LEADERBOARD_FILE = 'leaderboard.json'
+
+def load_leaderboard():
+    """Reads the JSON file safely, returning an empty dict if it doesn't exist yet."""
+    if not os.path.exists(LEADERBOARD_FILE):
+        return {}
+    try:
+        with open(LEADERBOARD_FILE, 'r') as f:
+            return json.load(f)
+    except (json.JSONDecodeError, IOError):
+        return {}
+
+def record_win(username):
+    """Increments the winning player's score by 1 and saves back to JSON."""
+    if not username or username == "Waiting...":
+        return
+    scores = load_leaderboard()
+    scores[username] = scores.get(username, 0) + 1
+    with open(LEADERBOARD_FILE, 'w') as f:
+        json.dump(scores, f, indent=4)
 
 class Board:
     def __init__(self):
@@ -29,6 +50,7 @@ class Board:
         self.turn_duration = 45
         self.extra_time_left = {"R": 1, "W": 1}
         self.afk_winner = None
+        self.score_saved = False
         self.initialise_board()
 
     def initialise_board(self):
@@ -257,13 +279,22 @@ def api_get_game_state():
                 if turn_remaining == 0:
                     board_obj.afk_winner = board_obj.calculate_disconnect_winner()
 
-        
+
+
         winner = None
         if board_obj.forfeit_winner: winner = board_obj.forfeit_winner
         elif board_obj.afk_winner: winner = board_obj.afk_winner
         elif board_obj.timeout_result: winner = board_obj.timeout_result
         elif board_obj.r_score == 12 or board_obj.check_no_moves("W"): winner = "Red"
         elif board_obj.w_score == 12 or board_obj.check_no_moves("R"): winner = "White"
+
+        # Save the win to leaderboard.json exactly once
+        if winner and not board_obj.score_saved:
+            board_obj.score_saved = True
+            if winner.startswith("Red"):
+                record_win(r_name)
+            elif winner.startswith("White"):
+                record_win(w_name)
         
         return jsonify({
             'started': game_info['started'],
