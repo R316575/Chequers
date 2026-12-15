@@ -7,6 +7,7 @@ from flask_socketio import SocketIO, emit, join_room
 import json
 
 app = Flask(__name__, static_folder='static', template_folder='static')
+app.json.sort_keys = False
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'chequers-secret-key-12345')
 socketio = SocketIO(app, cors_allowed_origins="*")
 
@@ -15,7 +16,6 @@ ACTIVE_GAMES = {}
 LEADERBOARD_FILE = 'leaderboard.json'
 
 def load_leaderboard():
-    """Reads the JSON file safely, returning an empty dict if it doesn't exist yet."""
     if not os.path.exists(LEADERBOARD_FILE):
         return {}
     try:
@@ -24,14 +24,34 @@ def load_leaderboard():
     except (json.JSONDecodeError, IOError):
         return {}
 
+class PriorityQueue:
+    def __init__(self):
+        self.queue = []
+
+    def enqueue(self, player, wins):
+        self.queue.append((wins, player))
+        self.queue.sort(reverse=True)  # Keeps highest wins at index 0
+
+    def dequeue(self):
+        return self.queue.pop(0) if self.queue else None
+
 def record_win(username):
-    """Increments the winning player's score by 1 and saves back to JSON."""
     if not username or username == "Waiting...":
         return
     scores = load_leaderboard()
     scores[username] = scores.get(username, 0) + 1
+
+    pq = PriorityQueue()
+    for player, wins in scores.items():
+        pq.enqueue(player, wins)
+
+    ranked = {}
+    while pq.queue:
+        wins, player = pq.dequeue()
+        ranked[player] = wins
+
     with open(LEADERBOARD_FILE, 'w') as f:
-        json.dump(scores, f, indent=4)
+        json.dump(ranked, f, indent=4)
 
 class Board:
     def __init__(self):
