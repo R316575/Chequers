@@ -360,5 +360,9 @@ def on_move(data): pass
 @socketio.on('disconnect')
 def on_disconnect(): pass
 
+@app.route('/raw_scores')
+def raw_scores():
+    return jsonify(load_leaderboard())
+
 if __name__ == '__main__':
     socketio.run(app, debug=True)
