@@ -284,7 +284,7 @@ def api_extend_time():
     board_obj.turn_duration += 30
     player_name = "Red" if color == "R" else "White"
     board_obj.event_id += 1
-    board_obj.last_event = f"⏳ {player_name} requested +30s extra time!"
+    board_obj.last_event = f" {player_name} requested +30s extra time!"
     return jsonify({'success': True})
 
 @app.route('/api/get_game_state', methods=['GET'])
