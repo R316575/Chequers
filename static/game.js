@@ -5,6 +5,8 @@ let selectedTile = null;
 let boardState = [];
 let pollingInterval = null;
 let lastSeenEventId = 0;
+let localTurnSeconds = null;
+let turnTickInterval = null;
 
 // 2. INITIALIZATION
 document.addEventListener("DOMContentLoaded", () => {
@@ -26,7 +28,7 @@ function startGameStatePolling() {
         .then(data => {
             updateSelfOfflineBanner(false);
             renderBoard(data.board);
-            updateCaptureZones(data.r_score || 0, data.w_score || 0);
+            CaptureZones(data.r_score || 0, data.w_score || 0);
             document.getElementById('turn-indicator').innerText = `Turn: ${data.turn === 'R' ? 'Red' : 'White'}`;
             
             const codeHeader = document.getElementById('display-code');
@@ -65,6 +67,7 @@ function startGameStatePolling() {
                         : `${data.winner} Wins the Match!${data.forfeited ? ' (Opponent Forfeited)' : ''}`;
                     showAlert("Game Over!", winMsg);
                     clearInterval(pollingInterval);
+                    clearInterval(turnTickInterval);
                 }
             }
         })
@@ -144,6 +147,7 @@ function setupUserInterface() {
                 const winnerName = myColor === 'R' ? 'White' : 'Red';
                 showAlert("Game Over!", `${winnerName} Wins the Match! (Opponent Forfeited)`);
                 clearInterval(pollingInterval);
+                clearInterval(turnTickInterval);
             });
         });
         gameContainer.appendChild(quitBtn);
@@ -416,7 +420,6 @@ function updateSelfOfflineBanner(isOffline) {
     banner.classList.remove('hidden');
 }
 
-// Turn countdown clock & "+30s Extra Time" button when <= 15s left on your turn
 function updateTurnTimerUI(currentTurn, secondsLeft, extraTimeMap) {
     const turnEl = document.getElementById('turn-indicator');
     if (!turnEl || secondsLeft === null || secondsLeft === undefined) return;
@@ -446,15 +449,30 @@ function updateTurnTimerUI(currentTurn, secondsLeft, extraTimeMap) {
         });
     }
 
+    // Sync local timer with server value and tick down every 1 second
+    localTurnSeconds = secondsLeft;
+    renderClockTick(currentTurn, extraTimeMap);
+
+    if (!turnTickInterval) {
+        turnTickInterval = setInterval(() => {
+            if (localTurnSeconds !== null && localTurnSeconds > 0) {
+                localTurnSeconds -= 1;
+                renderClockTick(currentTurn, extraTimeMap);
+            }
+        }, 1000);
+    }
+}
+
+function renderClockTick(currentTurn, extraTimeMap) {
     const clockEl = document.getElementById('turn-clock');
     const extendBtn = document.getElementById('btn-extend-time');
+    if (!clockEl || !extendBtn) return;
 
-    clockEl.innerText = ` ${secondsLeft}s`;
-    clockEl.classList.toggle('low-time', secondsLeft <= 15);
+    clockEl.innerText = `⏱ ${localTurnSeconds}s`;
 
-       const isMyTurn = (currentTurn === myColor);
+    const isMyTurn = (currentTurn === myColor);
     const hasExtension = extraTimeMap && (extraTimeMap[myColor] > 0);
-    if (isMyTurn && secondsLeft <= 15 && secondsLeft > 0 && hasExtension) {
+    if (isMyTurn && localTurnSeconds <= 15 && localTurnSeconds > 0 && hasExtension) {
         extendBtn.classList.remove('hidden');
     } else {
         extendBtn.classList.add('hidden');
