@@ -468,7 +468,7 @@ function renderClockTick(currentTurn, extraTimeMap) {
     const extendBtn = document.getElementById('btn-extend-time');
     if (!clockEl || !extendBtn) return;
 
-    clockEl.innerText = `⏱ ${localTurnSeconds}s`;
+    clockEl.innerText = `${localTurnSeconds}s`;
 
     const isMyTurn = (currentTurn === myColor);
     const hasExtension = extraTimeMap && (extraTimeMap[myColor] > 0);
