@@ -359,7 +359,7 @@ def api_get_game_state():
             'turn': board_obj.current_turn,
             'r_name': r_name,
             'w_name': w_name,
-            'board': board_obj.board,
+            'board': board_obj.to_grid(),  # <--- CHANGE THIS LINE
             'r_score': board_obj.r_score,
             'w_score': board_obj.w_score,
             'winner': winner,
