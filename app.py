@@ -53,9 +53,46 @@ def record_win(username):
     with open(LEADERBOARD_FILE, 'w') as f:
         json.dump(ranked, f, indent=4)
 
+class Piece:
+    """Base class representing a Chequers counter."""
+    def __init__(self, colour):
+        self.colour = colour  # "R" or "W"
+
+    def get_directions(self):
+        raise NotImplementedError("Subclasses must implement get_directions()")
+
+    def get_symbol(self):
+        raise NotImplementedError("Subclasses must implement get_symbol()")
+
+    def is_king(self):
+        return False
+
+
+class RegularPiece(Piece):
+    """Standard piece restricted to forward diagonal movement."""
+    def get_directions(self):
+        return [(-1, -1), (-1, 1)] if self.colour == "R" else [(1, -1), (1, 1)]
+
+    def get_symbol(self):
+        return "r" if self.colour == "R" else "w"
+
+
+class KingPiece(Piece):
+    """Promoted piece capable of moving and capturing in all four diagonal directions."""
+    def get_directions(self):
+        return [(-1, -1), (-1, 1), (1, -1), (1, 1)]
+
+    def get_symbol(self):
+        return "R" if self.colour == "R" else "W"
+
+    def is_king(self):
+        return True
+
+
 class Board:
+    """Manages the 8x8 multi-dimensional grid composed of Piece objects."""
     def __init__(self):
-        self.board = [[" " for _ in range(8)] for _ in range(8)]
+        self.board = [[None for _ in range(8)] for _ in range(8)]
         self.w_score = 0
         self.r_score = 0
         self.current_turn = "R"
@@ -74,14 +111,21 @@ class Board:
         self.initialise_board()
 
     def initialise_board(self):
-        """Populates pieces on the correct dark squares."""
+        """Dynamically instantiates RegularPiece objects on dark squares."""
         for row in range(8):
             for col in range(8):
                 if (row + col) % 2 == 1:
                     if row < 3:
-                        self.board[row][col] = "w"  
+                        self.board[row][col] = RegularPiece("W")
                     elif row > 4:
-                        self.board[row][col] = "r"  
+                        self.board[row][col] = RegularPiece("R")
+
+    def to_grid(self):
+        """Serialises the 2D array of Piece objects into strings for JSON transport."""
+        return [
+            [cell.get_symbol() if cell is not None else " " for cell in row]
+            for row in self.board
+        ]
 
     def switch_turn(self):
         self.current_turn = "W" if self.current_turn == "R" else "R"
@@ -89,34 +133,27 @@ class Board:
         self.turn_duration = 45
 
     def check_forced_capture(self, player):
+        """Uses polymorphic get_directions() to detect mandatory jumps."""
         for row in range(8):
             for col in range(8):
                 piece = self.board[row][col]
-                if player == "R" and piece in "Rr":
-                    if piece == "r" and row >= 2:
-                        if col <= 5 and self.board[row-1][col+1] in "Ww" and self.board[row-2][col+2] == " ": return True
-                        if col >= 2 and self.board[row-1][col-1] in "Ww" and self.board[row-2][col-2] == " ": return True
-                    if piece == "R":
-                        for dr, dc in [(-1,-1), (-1,1), (1,-1), (1,1)]:
-                            if 0 <= row+2*dr < 8 and 0 <= col+2*dc < 8:
-                                if self.board[row+dr][col+dc] in "Ww" and self.board[row+2*dr][col+2*dc] == " ": return True
-                elif player == "W" and piece in "Ww":
-                    if piece == "w" and row <= 5:
-                        if col <= 5 and self.board[row+1][col+1] in "Rr" and self.board[row+2][col+2] == " ": return True
-                        if col >= 2 and self.board[row+1][col-1] in "Rr" and self.board[row+2][col-2] == " ": return True
-                    if piece == "W":
-                        for dr, dc in [(-1,-1), (-1,1), (1,-1), (1,1)]:
-                            if 0 <= row+2*dr < 8 and 0 <= col+2*dc < 8:
-                                if self.board[row+dr][col+dc] in "Rr" and self.board[row+2*dr][col+2*dc] == " ": return True
+                if piece is not None and piece.colour == player:
+                    for dr, dc in piece.get_directions():
+                        mid_r, mid_c = row + dr, col + dc
+                        end_r, end_c = row + 2 * dr, col + 2 * dc
+                        if 0 <= end_r < 8 and 0 <= end_c < 8:
+                            target = self.board[mid_r][mid_c]
+                            if target is not None and target.colour != player and self.board[end_r][end_c] is None:
+                                return True
         return False
 
     def validate_and_move(self, r, c, nr, nc, player):
-        if self.board[r][c] == " " or self.board[r][c].upper() != player:
+        piece = self.board[r][c]
+        if piece is None or piece.colour != player:
             return False, "That is not your piece!"
-        if self.board[nr][nc] != " ":
+        if self.board[nr][nc] is not None:
             return False, "Target space is occupied."
 
-        piece = self.board[r][c]
         dr, dc = nr - r, nc - c
         is_capture = abs(dr) == 2 and abs(dc) == 2
         is_step = abs(dr) == 1 and abs(dc) == 1
@@ -125,36 +162,40 @@ class Board:
         if has_forced and not is_capture:
             return False, "Invalid Move! A forced capture option is available."
 
-        if piece == "r" and dr >= 0: return False, "Normal Red pieces can only move forwards."
-        if piece == "w" and dr <= 0: return False, "Normal White pieces can only move forwards."
+        # Polymorphic direction validation
+        valid_dirs = piece.get_directions()
+        step_dir = (dr // 2, dc // 2) if is_capture else (dr, dc)
+        if step_dir not in valid_dirs:
+            return False, f"Normal {'Red' if player == 'R' else 'White'} pieces can only move forwards."
 
         player_name = "Red" if player == "R" else "White"
         event_msg = None
 
         if is_step:
             self.board[nr][nc] = piece
-            self.board[r][c] = " "
+            self.board[r][c] = None
         elif is_capture:
             mid_r, mid_c = r + dr // 2, c + dc // 2
             enemy_piece = self.board[mid_r][mid_c]
-            if enemy_piece == " " or enemy_piece.upper() == player:
+            if enemy_piece is None or enemy_piece.colour == player:
                 return False, "Invalid jump selection."
-            
+
             self.board[nr][nc] = piece
-            self.board[r][c] = " "
-            self.board[mid_r][mid_c] = " "
-            if player == "R": self.r_score += 1
-            else: self.w_score += 1
-            event_msg = f"⚔️ {player_name} captured a piece!"
+            self.board[r][c] = None
+            self.board[mid_r][mid_c] = None
+            if player == "R":
+                self.r_score += 1
+            else:
+                self.w_score += 1
+            event_msg = f" {player_name} captured a piece!"
         else:
             return False, "Pieces can only move diagonally 1 or 2 squares."
 
-        if player == "R" and nr == 0 and piece == "r":
-            self.board[nr][nc] = "R"
-            event_msg = "👑 Red piece promoted to King!"
-        elif player == "W" and nr == 7 and piece == "w":
-            self.board[nr][nc] = "W"
-            event_msg = "👑 White piece promoted to King!"
+        # Polymorphic promotion: replace RegularPiece with a newly instantiated KingPiece
+        if not piece.is_king():
+            if (player == "R" and nr == 0) or (player == "W" and nr == 7):
+                self.board[nr][nc] = KingPiece(player)
+                event_msg = f" {player_name} piece promoted to King!"
 
         if event_msg:
             self.event_id += 1
@@ -164,30 +205,27 @@ class Board:
         return True, "Success"
 
     def check_no_moves(self, player):
+        """Checks whether a player has any legal steps or captures remaining."""
         if self.check_forced_capture(player):
             return False
-            
+
         for r in range(8):
             for c in range(8):
-                if self.board[r][c].upper() == player:
-                    for dr in [-1, 1]:
-                        for dc in [-1, 1]:
-                            nr, nc = r + dr, c + dc
-                            if 0 <= nr < 8 and 0 <= nc < 8 and self.board[nr][nc] == " ":
-                                if (player == "R" and self.board[r][c] == "r" and dr < 0) or \
-                                   (player == "W" and self.board[r][c] == "w" and dr > 0) or \
-                                   self.board[r][c].isupper():
-                                    return False
+                piece = self.board[r][c]
+                if piece is not None and piece.colour == player:
+                    for dr, dc in piece.get_directions():
+                        nr, nc = r + dr, c + dc
+                        if 0 <= nr < 8 and 0 <= nc < 8 and self.board[nr][nc] is None:
+                            return False
         return True
 
     def calculate_disconnect_winner(self):
-        # Win strictly by number of pieces captured
         if self.r_score > self.w_score:
             return f"Red (By captures: {self.r_score} vs {self.w_score})"
         elif self.w_score > self.r_score:
             return f"White (By captures: {self.w_score} vs {self.r_score})"
         else:
-            return f"Draw (Equal captures: {self.r_score} vs {self.w_score})" 
+            return f"Draw (Equal captures: {self.r_score} vs {self.w_score})"
 
 
 
