@@ -1,237 +1,262 @@
 /* --- CORE APPLICATION BACKGROUND --- */
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #ffffff; /* low-strain bone white */
-    margin: 0; padding: 0;
-    display: flex; flex-direction: column; align-items: center;
+    background-color: #ffffff; /* WHITE */
+    color: #000000; /* BLACK */
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 /* --- THE 8X8 GRAPHIC GRID MATRIX CONTAINER --- */
 #checkers-board {
-    display: grid; 
-    grid-template-columns: repeat(8, 1fr); 
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
     grid-template-rows: repeat(8, 1fr);
-    width: 90vw; height: 90vw; 
-    max-width: 480px; max-height: 480px;
-    border: 4px solid #2b593f ;
+    width: 90vw;
+    height: 90vw;
+    max-width: 480px;
+    max-height: 480px;
+    border: 4px solid #2b593f; /* GREEN */
     box-sizing: border-box;
 }
 
-/* --- ALTERNATING CHESSBOARD TILES MATRIX (CRITICAL RULE FIX) --- */
-.cream-tile { 
-    background-color: #fff3cd !important; 
-    width: 100%; height: 100%;
-}
-.green-tile { 
-    background-color: #2b593f !important; 
-    position: relative; 
-    width: 100%; height: 100%;
+/* --- ALTERNATING CHESSBOARD TILES MATRIX --- */
+.cream-tile {
+    background-color: #fff3cd !important; /* PINKY CREAM */
+    width: 100%;
+    height: 100%;
 }
 
-/* --- COUNTER RENDERING DIMENSIONS (CRITICAL RULE FIX) --- */
+.green-tile {
+    background-color: #2b593f !important; /* GREEN */
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* --- COUNTER RENDERING DIMENSIONS --- */
 .piece {
-    width: 80%; height: 80%; 
-    border-radius: 50%; 
+    width: 80%;
+    height: 80%;
+    border-radius: 50%;
     margin: 10%;
-    display: flex; justify-content: center; align-items: center;
-    font-size: 24px; cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    cursor: pointer;
     box-sizing: border-box;
 }
-.red-p { background-color: #b01b1b; border: 2px solid #540606; color: white; }
-.white-p { background-color: #ffffff; border: 2px solid #e3dec3; color: black; }
+
+.red-p {
+    background-color: #b01b1b; /* RED */
+    border: 2px solid #540606; /* DARK RED */
+    color: #ffffff; /* WHITE */
+}
+
+.white-p {
+    background-color: #ffffff; /* WHITE */
+    border: 2px solid #e3dec3; /* LIGHT GREY */
+    color: #000000; /* BLACK */
+}
 
 /* --- KING CROWN STYLING --- */
 .king-crown {
-    color: #c59b08;
+    color: #c59b08; /* DARKER GOLDEN YELLOW */
     font-size: 32px;
     line-height: 1;
-    /* Subtle dark outline so gold stands out clearly on the white pieces */
-    text-shadow: -1px -1px 0 #000000, 1px -1px 0 #000000, -1px 1px 0 #000000, 1px 1px 0 #000000;
+    text-shadow: -1px -1px 0 #000000, 1px -1px 0 #000000, -1px 1px 0 #000000, 1px 1px 0 #000000; /* BLACK */
     user-select: none;
 }
 
 /* --- SELECTION & GLOW EFFECT TILES --- */
-.selected-piece { box-shadow: 0 0 15px 5px #c59b08 !important; }
+.selected-piece {
+    box-shadow: 0 0 15px 5px #c59b08 !important; /* DARKER GOLDEN YELLOW */
+}
+
 .hint-highlight::after {
-    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-    background-color: rgba(255, 215, 0, 0.4); /* eye-catching soft yellow glow */
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(229, 193, 72, 0.45); /* LIGHTER GOLDEN YELLOW (#e5c148) */
     pointer-events: none;
 }
 
-/* --- MODALS & LOBBY OVERLAYS --- */
+/* --- UNIFIED POP-UP / MODAL OVERLAYS --- */
 .modal {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 100;
-}
-.modal-content { background: #fffcf2; padding: 25px; border-radius: 4px; text-align: center; border: 3px solid #2b593f; }
-.hidden { display: none !important; }
-.capture-zone { min-height: 30px; letter-spacing: 5px; font-size: 20px; color: #000000; display: flex; justify-content: center; align-items: center; }
-
-/* --- EVENT TOAST POP-UP --- */
-.event-toast {
-    position: fixed;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background-color: #2b593f;
-    color: #fffcf2;
-    border: 3px solid #c59b08;
-    padding: 12px 24px;
-    border-radius: 8px;
-    font-size: 18px;
-    font-weight: bold;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    z-index: 200;
-    transition: opacity 0.3s ease;
-}
-
-
-/* --- GOLD TEXT GLOW FOR ACTIVE TURN --- */
-#opponent-lbl, #user-lbl {
-    transition: all 0.25s ease;
-}
-
-.active-turn {
-    color: #c59b08 !important;
-    font-weight: 700 !important;
-    text-shadow: 0 0 8px rgba(255, 215, 0, 0.85), 0 0 16px rgba(255, 195, 0, 0.55) !important;
-}
-
-
-/* --- QUIT / FORFEIT BUTTON (FIXED TO SIDE) --- */
-.quit-btn {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    padding: 10px 18px;
-    background-color: #b01b1b;
-    color: #fffcf2;
-    border: 2px solid #540606;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
-    z-index: 50;
-    transition: background-color 0.2s ease, transform 0.1s ease;
-}
-
-
-/* --- HOW TO PLAY BUTTON & RULES MODAL --- */
-.rules-btn {
-    position: fixed;
-    bottom: 74px;
-    right: 24px;
-    padding: 10px 18px;
-    background-color: #2b593f;
-    color: #fffcf2;
-    border: 2px solid #2b593f;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
-    z-index: 50;
-    transition: background-color 0.2s ease, transform 0.1s ease;
-}
-
-.rules-btn:hover {
-    background-color: #2b593f;
-    transform: translateY(-1px);
-}
-
-.rules-overlay {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.55); /* BLACK (#000000) */
     display: flex;
     justify-content: center;
     align-items: center;
     z-index: 300;
 }
 
-.rules-overlay.hidden {
-    display: none;
+.hidden {
+    display: none !important;
 }
 
-.rules-box {
-    background-color: #fffcf2;
-    border: 3px solid #2b593f;
-    border-radius: 10px;
-    padding: 24px 28px;
-    max-width: 440px;
-    width: 90%;
-    color: #000000;
-    text-align: left;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-}
-
-.rules-box h2 {
-    margin-top: 0;
-    color: #2b593f;
+/* --- UNIFIED POP-UP BOX DESIGN (MATCHING SCREENSHOT) --- */
+.modal-content {
+    background-color: #fff3cd; /* PINKY CREAM */
+    border: 3px solid #b01b1b; /* RED */
+    border-radius: 2px;
+    padding: 28px 36px;
+    max-width: 420px;
+    width: 85%;
+    color: #000000; /* BLACK */
     text-align: center;
-    border-bottom: 2px solid #c59b08;
-    padding-bottom: 8px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); /* BLACK (#000000) */
+    box-sizing: border-box;
 }
 
-.rules-box ul {
-    padding-left: 20px;
-    line-height: 1.6;
-    font-size: 15px;
-}
-
-.rules-box li {
-    margin-bottom: 8px;
-}
-
-.rules-close-btn {
-    display: block;
-    margin: 18px auto 0;
-    padding: 8px 24px;
-    background-color: #2b593f;
-    color: #fffcf2;
-    border: none;
-    border-radius: 6px;
-    font-size: 15px;
+.modal-content h2,
+.modal-content h3 {
+    margin: 0 0 14px 0;
+    font-size: 22px;
     font-weight: bold;
+    color: #000000; /* BLACK */
+}
+
+.modal-content p {
+    margin: 0 0 20px 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #000000; /* BLACK */
+}
+
+.modal-content ul {
+    text-align: left;
+    padding-left: 20px;
+    margin: 0 0 20px 0;
+    line-height: 1.5;
+    font-size: 15px;
+    color: #000000; /* BLACK */
+}
+
+.modal-content li {
+    margin-bottom: 6px;
+}
+
+/* --- UNIFIED SIMPLE BUTTONS INSIDE POP-UPS --- */
+.modal-content button {
+    display: inline-block;
+    margin: 4px auto;
+    padding: 6px 22px;
+    background-color: #e3dec3; /* LIGHT GREY */
+    color: #000000; /* BLACK */
+    border: 1px solid #540606; /* DARK RED */
+    border-radius: 3px;
+    font-size: 15px;
     cursor: pointer;
 }
 
-.rules-close-btn:hover {
-    background-color: #2b593f;
+.modal-content button:hover {
+    background-color: #e5c148; /* LIGHTER GOLDEN YELLOW */
 }
+
+/* --- CAPTURE ZONE --- */
+.capture-zone {
+    min-height: 30px;
+    letter-spacing: 5px;
+    font-size: 20px;
+    color: #000000; /* BLACK */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* --- SIMPLIFIED TOP BANNERS (EVENT TOASTS & DISCONNECTS) --- */
+.event-toast,
+.disconnect-banner {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #fff3cd; /* PINKY CREAM */
+    color: #000000; /* BLACK */
+    border: 3px solid #b01b1b; /* RED */
+    border-radius: 2px;
+    padding: 14px 28px;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); /* BLACK (#000000) */
+    z-index: 250;
+}
+
+.disconnect-banner {
+    top: 85px;
+}
+
+/* --- GOLD TEXT GLOW FOR ACTIVE TURN --- */
+#opponent-lbl,
+#user-lbl {
+    transition: all 0.25s ease;
+}
+
+.active-turn {
+    color: #c59b08 !important; /* DARKER GOLDEN YELLOW */
+    font-weight: 700 !important;
+    text-shadow: 0 0 8px rgba(229, 193, 72, 0.85), 0 0 16px rgba(197, 155, 8, 0.55) !important;
+}
+
+/* --- QUIT & HOW TO PLAY BUTTONS --- */
+.quit-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    padding: 10px 18px;
+    background-color: #b01b1b; /* RED */
+    color: #ffffff; /* WHITE */
+    border: 2px solid #540606; /* DARK RED */
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25); /* BLACK (#000000) */
+    z-index: 50;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
 .quit-btn:hover {
-    background-color: #b01b1b;
+    background-color: #540606; /* DARK RED */
     transform: translateY(-1px);
 }
 
-
-/* --- DISCONNECTION COUNTDOWN BANNER --- */
-.disconnect-banner {
+.rules-btn {
     position: fixed;
-    top: 70px;
-    left: 50%;
-    transform: translateX(-50%);
-    background-color: #fff3cd;
-    color: #e5c148;
-    border: 2px solid #fff3cd;
-    border-left: 6px solid #2b593f;
-    padding: 12px 22px;
-    border-radius: 8px;
-    font-size: 15px;
+    bottom: 74px;
+    right: 24px;
+    padding: 10px 18px;
+    background-color: #2b593f; /* GREEN */
+    color: #ffffff; /* WHITE */
+    border: 2px solid #2b593f; /* GREEN */
+    border-radius: 6px;
+    font-size: 14px;
     font-weight: bold;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    z-index: 250;
-    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25); /* BLACK (#000000) */
+    z-index: 50;
+    transition: background-color 0.2s ease, transform 0.1s ease;
 }
 
-.disconnect-banner.hidden {
-    display: none;
+.rules-btn:hover {
+    background-color: #c59b08; /* DARKER GOLDEN YELLOW */
+    border-color: #540606; /* DARK RED */
+    color: #000000; /* BLACK */
+    transform: translateY(-1px);
 }
-
 
 /* --- TURN CLOCK & EXTRA TIME BUTTON --- */
 .turn-timer-wrap {
@@ -243,36 +268,32 @@ body {
 
 .turn-clock {
     font-weight: bold;
-    color: #2b593f;
-    background-color: #e3dec3;
-    border: 1.5px solid #2b593f;
+    color: #2b593f; /* GREEN */
+    background-color: #e3dec3; /* LIGHT GREY */
+    border: 1.5px solid #2b593f; /* GREEN */
     padding: 3px 10px;
     border-radius: 6px;
     font-size: 14px;
 }
 
 .turn-clock.low-time {
-    color: #b01b1b;
-    border-color: #b01b1b;
-    background-color: #fff3cd;
+    color: #b01b1b; /* RED */
+    border-color: #b01b1b; /* RED */
+    background-color: #fff3cd; /* PINKY CREAM */
 }
 
 .extend-time-btn {
     padding: 4px 12px;
-    background-color: #e5c148;
-    color: #000000;
-    border: 1.5px solid #000000;
+    background-color: #e5c148; /* LIGHTER GOLDEN YELLOW */
+    color: #000000; /* BLACK */
+    border: 1.5px solid #000000; /* BLACK */
     border-radius: 6px;
     font-size: 13px;
     font-weight: bold;
     cursor: pointer;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); /* BLACK (#000000) */
 }
 
 .extend-time-btn:hover {
-    background-color: #e5c148;
-}
-
-.extend-time-btn.hidden {
-    display: none;
+    background-color: #c59b08; /* DARKER GOLDEN YELLOW */
 }
