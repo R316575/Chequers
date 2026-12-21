@@ -268,18 +268,11 @@ body {
 
 .turn-clock {
     font-weight: bold;
-    color: #2b593f; /* GREEN */
-    background-color: #e3dec3; /* LIGHT GREY */
-    border: 1.5px solid #2b593f; /* GREEN */
-    padding: 3px 10px;
-    border-radius: 6px;
-    font-size: 14px;
-}
-
-.turn-clock.low-time {
-    color: #b01b1b; /* RED */
-    border-color: #b01b1b; /* RED */
-    background-color: #fff3cd; /* PINKY CREAM */
+    color: #000000; /* BLACK */
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 15px;
 }
 
 .extend-time-btn {
