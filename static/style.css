@@ -1,7 +1,7 @@
 /* --- CORE APPLICATION BACKGROUND --- */
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #fcfaf2; /* low-strain bone white */
+    background-color: #ffffff; /* low-strain bone white */
     margin: 0; padding: 0;
     display: flex; flex-direction: column; align-items: center;
 }
@@ -13,13 +13,13 @@ body {
     grid-template-rows: repeat(8, 1fr);
     width: 90vw; height: 90vw; 
     max-width: 480px; max-height: 480px;
-    border: 4px solid #4a3c31;
+    border: 4px solid #000000;
     box-sizing: border-box;
 }
 
 /* --- ALTERNATING CHESSBOARD TILES MATRIX (CRITICAL RULE FIX) --- */
 .cream-tile { 
-    background-color: #f7ebd3 !important; 
+    background-color: #e3dec3 !important; 
     width: 100%; height: 100%;
 }
 .green-tile { 
@@ -42,16 +42,16 @@ body {
 
 /* --- KING CROWN STYLING --- */
 .king-crown {
-    color: #ffd700;
+    color: #c59b08;
     font-size: 32px;
     line-height: 1;
     /* Subtle dark outline so gold stands out clearly on the white pieces */
-    text-shadow: -1px -1px 0 #4a3c31, 1px -1px 0 #4a3c31, -1px 1px 0 #4a3c31, 1px 1px 0 #4a3c31;
+    text-shadow: -1px -1px 0 #000000, 1px -1px 0 #000000, -1px 1px 0 #000000, 1px 1px 0 #000000;
     user-select: none;
 }
 
 /* --- SELECTION & GLOW EFFECT TILES --- */
-.selected-piece { box-shadow: 0 0 15px 5px #ffd700 !important; }
+.selected-piece { box-shadow: 0 0 15px 5px #c59b08 !important; }
 .hint-highlight::after {
     content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
     background-color: rgba(255, 215, 0, 0.4); /* eye-catching soft yellow glow */
@@ -65,7 +65,7 @@ body {
 }
 .modal-content { background: #fffcf2; padding: 25px; border-radius: 4px; text-align: center; border: 3px solid #2b593f; }
 .hidden { display: none !important; }
-.capture-zone { min-height: 30px; letter-spacing: 5px; font-size: 20px; color: #4a3c31; display: flex; justify-content: center; align-items: center; }
+.capture-zone { min-height: 30px; letter-spacing: 5px; font-size: 20px; color: #000000; display: flex; justify-content: center; align-items: center; }
 
 /* --- EVENT TOAST POP-UP --- */
 .event-toast {
@@ -75,7 +75,7 @@ body {
     transform: translateX(-50%);
     background-color: #2b593f;
     color: #fffcf2;
-    border: 3px solid #ffd700;
+    border: 3px solid #c59b08;
     padding: 12px 24px;
     border-radius: 8px;
     font-size: 18px;
@@ -125,7 +125,7 @@ body {
     padding: 10px 18px;
     background-color: #2b593f;
     color: #fffcf2;
-    border: 2px solid #1b3a29;
+    border: 2px solid #2b593f;
     border-radius: 6px;
     font-size: 14px;
     font-weight: bold;
@@ -136,7 +136,7 @@ body {
 }
 
 .rules-btn:hover {
-    background-color: #1f422f;
+    background-color: #2b593f;
     transform: translateY(-1px);
 }
 
@@ -164,7 +164,7 @@ body {
     padding: 24px 28px;
     max-width: 440px;
     width: 90%;
-    color: #2c241d;
+    color: #000000;
     text-align: left;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
@@ -173,7 +173,7 @@ body {
     margin-top: 0;
     color: #2b593f;
     text-align: center;
-    border-bottom: 2px solid #d4af37;
+    border-bottom: 2px solid #e5c148;
     padding-bottom: 8px;
 }
 
@@ -201,10 +201,10 @@ body {
 }
 
 .rules-close-btn:hover {
-    background-color: #1f422f;
+    background-color: #2b593f;
 }
 .quit-btn:hover {
-    background-color: #8a1313;
+    background-color: #b01b1b;
     transform: translateY(-1px);
 }
 
@@ -216,9 +216,9 @@ body {
     left: 50%;
     transform: translateX(-50%);
     background-color: #fff3cd;
-    color: #664d03;
-    border: 2px solid #ffecb5;
-    border-left: 6px solid #d97706;
+    color: #e5c148;
+    border: 2px solid #fff3cd;
+    border-left: 6px solid #2b593f;
     padding: 12px 22px;
     border-radius: 8px;
     font-size: 15px;
@@ -244,7 +244,7 @@ body {
 .turn-clock {
     font-weight: bold;
     color: #2b593f;
-    background-color: #f3efe0;
+    background-color: #e3dec3;
     border: 1.5px solid #2b593f;
     padding: 3px 10px;
     border-radius: 6px;
@@ -254,14 +254,14 @@ body {
 .turn-clock.low-time {
     color: #b01b1b;
     border-color: #b01b1b;
-    background-color: #fde8e8;
+    background-color: #fff3cd;
 }
 
 .extend-time-btn {
     padding: 4px 12px;
-    background-color: #d4af37;
-    color: #2c241d;
-    border: 1.5px solid #4a3c31;
+    background-color: #e5c148;
+    color: #000000;
+    border: 1.5px solid #000000;
     border-radius: 6px;
     font-size: 13px;
     font-weight: bold;
