@@ -261,6 +261,7 @@ def api_join_room():
             
         game_info['players']['user_2'] = {'name': username, 'color': 'W'}
         game_info['started'] = True
+        game_info['board'].last_seen['W'] = time.time()
         return jsonify({'success': True, 'room_code': room, 'color': 'W'})
     return jsonify({'success': False, 'error': 'Invalid Room Code.'}), 400
 
