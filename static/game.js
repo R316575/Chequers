@@ -393,7 +393,7 @@ function updateDisconnectBanner(playerName, secondsLeft) {
         document.body.appendChild(banner);
     }
 
-    banner.innerText = `⚠️ ${playerName}'s connection dropped. Attempting to re-establish... (${secondsLeft}s)`;
+    banner.innerText = ` ${playerName}'s connection dropped. Attempting to re-establish... (${secondsLeft}s)`;
     banner.classList.remove('hidden');
 }
 
@@ -412,7 +412,7 @@ function updateSelfOfflineBanner(isOffline) {
         document.body.appendChild(banner);
     }
 
-    banner.innerText = "⚠️ Your connection dropped. Attempting to reconnect...";
+    banner.innerText = " Your connection dropped. Attempting to reconnect...";
     banner.classList.remove('hidden');
 }
 
@@ -449,7 +449,7 @@ function updateTurnTimerUI(currentTurn, secondsLeft, extraTimeMap) {
     const clockEl = document.getElementById('turn-clock');
     const extendBtn = document.getElementById('btn-extend-time');
 
-    clockEl.innerText = `⏱ ${secondsLeft}s`;
+    clockEl.innerText = ` ${secondsLeft}s`;
     clockEl.classList.toggle('low-time', secondsLeft <= 15);
 
        const isMyTurn = (currentTurn === myColor);
