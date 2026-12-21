@@ -324,17 +324,6 @@ function updateCaptureZones(rScore, wScore) {
     }
 }
 
-// Global Custom Alert Dialogue Engine
-function showAlert(title, text) {
-const overlay = document.getElementById('alert-overlay');
-const titleEl = document.getElementById('alert-title');
-const textEl = document.getElementById('alert-text');
-if (overlay && titleEl && textEl) {
-titleEl.innerText = title;
-textEl.innerText = text;
-overlay.classList.remove('hidden');
-}
-}
 
 
 // Non-blocking pop-up banner for captures and king promotions
@@ -356,37 +345,35 @@ function showEventToast(message) {
     }, 2500);
 }
 
+// Global Custom Alert Dialogue Engine
+function showAlert(title, content, isHtml = false) {
+    const overlay = document.getElementById('alert-overlay');
+    const titleEl = document.getElementById('alert-title');
+    const textEl = document.getElementById('alert-text');
+    if (overlay && titleEl && textEl) {
+        titleEl.innerText = title;
+        if (isHtml) {
+            textEl.innerHTML = content;
+        } else {
+            textEl.innerText = content;
+        }
+        overlay.classList.remove('hidden');
+    }
+}
+
 // Pop-up modal displaying Chequers / Draughts rules
 function showRulesModal() {
-    let overlay = document.getElementById('rules-overlay');
-    if (!overlay) {
-        overlay = document.createElement('div');
-        overlay.id = 'rules-overlay';
-        overlay.className = 'rules-overlay';
-        overlay.innerHTML = `
-            <div class="rules-box">
-                <h2>How to Play Chequers</h2>
-                <ul>
-                    <li><strong>Turns:</strong> Red always moves first, followed by White.</li>
-                    <li><strong>Movement:</strong> Regular pieces move diagonally forward by 1 dark square.</li>
-                    <li><strong>Captures:</strong> Jump diagonally over an adjacent opponent piece into an empty square beyond it.</li>
-                    <li><strong>Forced Captures:</strong> If a capture is available on your turn, you <em>must</em> take it.</li>
-                    <li><strong>Kings:</strong> Reaching the far edge crowns your piece as a <strong>King (♔)</strong>, allowing it to move and capture both forwards and backwards.</li>
-                    <li><strong>Winning:</strong> Win by capturing all 12 opponent pieces or blocking them from making any legal moves.</li>
-                </ul>
-                <button id="close-rules-btn" class="rules-close-btn">Got It</button>
-            </div>
-        `;
-        document.body.appendChild(overlay);
-
-        document.getElementById('close-rules-btn').addEventListener('click', () => {
-            overlay.classList.add('hidden');
-        });
-        overlay.addEventListener('click', (e) => {
-            if (e.target === overlay) overlay.classList.add('hidden');
-        });
-    }
-    overlay.classList.remove('hidden');
+    const rulesHtml = `
+        <ul>
+            <li><strong>Turns:</strong> Red always moves first, followed by White.</li>
+            <li><strong>Movement:</strong> Regular pieces move diagonally forward by 1 dark square.</li>
+            <li><strong>Captures:</strong> Jump diagonally over an adjacent opponent piece into an empty square beyond it.</li>
+            <li><strong>Forced Captures:</strong> If a capture is available on your turn, you <em>must</em> take it.</li>
+            <li><strong>Kings:</strong> Reaching the far edge crowns your piece as a <strong>King (♔)</strong>, allowing it to move and capture both forwards and backwards.</li>
+            <li><strong>Winning:</strong> Win by capturing all 12 opponent pieces or blocking them from making any legal moves.</li>
+        </ul>
+    `;
+    showAlert("How to Play Chequers", rulesHtml, true);
 }
 
 
