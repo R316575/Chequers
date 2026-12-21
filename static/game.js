@@ -28,7 +28,7 @@ function startGameStatePolling() {
         .then(data => {
             updateSelfOfflineBanner(false);
             renderBoard(data.board);
-            CaptureZones(data.r_score || 0, data.w_score || 0);
+            updateCaptureZones(data.r_score || 0, data.w_score || 0); // <-- FIX THIS LINE
             document.getElementById('turn-indicator').innerText = `Turn: ${data.turn === 'R' ? 'Red' : 'White'}`;
             
             const codeHeader = document.getElementById('display-code');
