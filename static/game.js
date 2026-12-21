@@ -292,7 +292,7 @@ function updateCaptureZones(rScore, wScore) {
     if (whiteZone) whiteZone.innerHTML = '';
 
     // Increased size to 18px for better visibility
-    const miniatureWhitePiece = '<span style="display:inline-block; width:18px; height:18px; background:#ffffff; border:2px solid #000000; border-radius:50%; margin:2px; box-shadow: 1px 1px 3px rgba(0,0,0,0.3);"></span>';
+    const miniatureWhitePiece = '<span style="display:inline-block; width:18px; height:18px; background:#ffffff; border:2px solid #e3dec3; border-radius:50%; margin:2px; box-shadow: 1px 1px 3px rgba(0,0,0,0.3);"></span>';
     const miniatureRedPiece = '<span style="display:inline-block; width:18px; height:18px; background:#b01b1b; border:2px solid #540606; border-radius:50%; margin:2px; box-shadow: 1px 1px 3px rgba(0,0,0,0.3);"></span>';
 
     if (myColor === 'R') {
