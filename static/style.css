@@ -84,7 +84,7 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(229, 193, 72, 0.45); /* LIGHTER GOLDEN YELLOW (#e5c148) */
+    background-color: rgba(229, 193, 72, 0.45); /* LIGHTER GOLDEN YELLOW (#c59b08) */
     pointer-events: none;
 }
 
@@ -162,7 +162,7 @@ body {
 }
 
 .modal-content button:hover {
-    background-color: #e5c148; /* LIGHTER GOLDEN YELLOW */
+    background-color: #c59b08; /* LIGHTER GOLDEN YELLOW */
 }
 
 /* --- CAPTURE ZONE --- */
@@ -277,7 +277,7 @@ body {
 
 .extend-time-btn {
     padding: 4px 12px;
-    background-color: #e5c148; /* LIGHTER GOLDEN YELLOW */
+    background-color: #c59b08; /* LIGHTER GOLDEN YELLOW */
     color: #000000; /* BLACK */
     border: 1.5px solid #000000; /* BLACK */
     border-radius: 6px;
