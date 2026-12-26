@@ -372,8 +372,8 @@ function showRulesModal() {
             <li><strong>Turns:</strong> Red always moves first, followed by White.</li>
             <li><strong>Movement:</strong> Regular pieces move diagonally forward by 1 dark square.</li>
             <li><strong>Captures:</strong> Jump diagonally over an adjacent opponent piece into an empty square beyond it.</li>
-            <li><strong>Forced Captures:</strong> If a capture is available on your turn, you <em>must</em> take it.</li>
-            <li><strong>Kings:</strong> Reaching the far edge crowns your piece as a <strong>King (♔)</strong>, allowing it to move and capture both forwards and backwards.</li>
+            <li><strong>Forced Captures:</strong> If a capture is available on your turn, you must take it.</li>
+            <li><strong>Kings:</strong> Reaching the far edge crowns your piece as a King (♔), allowing it to move and capture both forwards and backwards.</li>
             <li><strong>Winning:</strong> Win by capturing all 12 opponent pieces or blocking them from making any legal moves.</li>
         </ul>
     `;
